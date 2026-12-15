@@ -1,18 +1,18 @@
-import { type Request, type Response } from 'express';
+import { type Request, type Response } from "express";
+import { invalidChirp } from "./errorHandler.js";
 
 const PROFANITY = new Set(['kerfuffle', 'sharbert', 'fornax']);
 
 export async function validateChirp(req: Request, res: Response) {
-        try {
-            res.contentType("application/json");
-            if (typeof(req.body.body) !== "string") throw Error;
+            if (typeof(req.body.body) !== "string") {
+                console.log("Error: The content received is not a string")
+                throw new invalidChirp("Error: The content received is not a string");
+            }
             let filteredBody = {cleanedBody: `${profaneFilter(req.body.body)}`};
-            if (req.body.body.length > 140) res.status(400).send(`{"error": "Chirp is too long"}`);
+            if (filteredBody.cleanedBody.length > 140) {
+                throw new invalidChirp("Chirp is too long. Max length is 140");
+            }
             else res.status(200).send(res.json(filteredBody));
-        }
-        catch (er) {
-            res.status(400).send(`{"error": "Something went wrong"}`);
-        }
 }
 
 
